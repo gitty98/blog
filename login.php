@@ -11,7 +11,7 @@ if(isset($_POST['login_form'])) {
     
     empty(trim($email)) ? $error[] = "Email is required" : "";
     empty(trim($password)) ? $error[] = "Password is required" : "";
-    $password = md5($password);
+    // $password = md5($password);
 
     // if(!count($error)) {
     //     $result = mysqli_query($connection, "SELECT * FROM users WHERE email = '$email' and password= '$password'");
@@ -25,19 +25,56 @@ if(isset($_POST['login_form'])) {
     //         $error[] = "login failed. Please Check your Email and Password";
     //     }
     // }
+    // if (!count($error)) {
+    //     $stmt = mysqli_prepare(
+    //         $connection,
+    //         "SELECT * FROM users WHERE email = ? AND password = ?"
+    //     );
+
+    //     mysqli_stmt_bind_param($stmt, "ss", $email, $password);
+    //     mysqli_stmt_execute($stmt);
+
+    //     $result = mysqli_stmt_get_result($stmt);
+
+    //     if (mysqli_num_rows($result) > 0) {
+    //         $user = mysqli_fetch_assoc($result);
+
+    //         $_SESSION["name"] = $user["name"];
+    //         $_SESSION["email"] = $user["email"];
+    //         $_SESSION["auth"] = true;
+
+    //         header("location: index.php");
+    //         exit;
+    //     } else {
+    //         $error[] = "Login failed. Please check your email and password.";
+    //     }
+
+    //     mysqli_stmt_close($stmt);
+    // }
     if (!count($error)) {
-        $stmt = mysqli_prepare(
-            $connection,
-            "SELECT * FROM users WHERE email = ? AND password = ?"
-        );
 
-        mysqli_stmt_bind_param($stmt, "ss", $email, $password);
-        mysqli_stmt_execute($stmt);
+    // Prepare the SQL query
+    $stmt = mysqli_prepare(
+        $connection,
+        "SELECT * FROM users WHERE email = ?"
+    );
 
-        $result = mysqli_stmt_get_result($stmt);
+    // Bind the email
+    mysqli_stmt_bind_param($stmt, "s", $email);
 
-        if (mysqli_num_rows($result) > 0) {
-            $user = mysqli_fetch_assoc($result);
+    // Execute the query
+    mysqli_stmt_execute($stmt);
+
+    // Get the result
+    $result = mysqli_stmt_get_result($stmt);
+
+    // Check whether a user was found
+    if (mysqli_num_rows($result) > 0) {
+
+        $user = mysqli_fetch_assoc($result);
+
+        // Verify the password against the stored hash
+        if (password_verify($password, $user["password"])) {
 
             $_SESSION["name"] = $user["name"];
             $_SESSION["email"] = $user["email"];
@@ -45,12 +82,17 @@ if(isset($_POST['login_form'])) {
 
             header("location: index.php");
             exit;
+
         } else {
-            $error[] = "Login failed. Please check your email and password.";
+            $error[] = "Login failed Please check your email and password.";
         }
 
-        mysqli_stmt_close($stmt);
+    } else {
+        $error[] = "Login failed. Please check your email and password.";
     }
+
+    mysqli_stmt_close($stmt);
+}
 }
 ?>
 

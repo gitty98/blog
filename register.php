@@ -1,11 +1,17 @@
-<?php 
+<!-- <?php 
     include 'connection.php';
 
     if(isset($_POST['register_form'])) {
         $name = $_POST['name'];
         $email = $_POST['email'];
-        $password = md5($_POST['password']);
-        $confirm_password = md5($_POST['confirm_password']);
+        $password = $_POST['password'];
+        $confirm_password = $_POST['confirm_password'];
+        if ($password !== $confirm_password){
+            $error[] = "Passowrds do not match";
+        }else {
+            $password = password_hash($password, PASSWORD_DEFAULT);
+        }
+
         $error = [];
 
         empty(trim($name)) ? $error[] = "Name is required" : "";
@@ -28,9 +34,64 @@
             }
         }        
     }
+?> -->
+
+<?php 
+    include 'connection.php';
+
+    if(isset($_POST['register_form'])) {
+        $name = trim($_POST['name']);
+        $email = trim($_POST['email']);
+        $password = $_POST['password'];
+        $confirm_password = $_POST['confirm_password'];
+        $error = [];
+
+        // Validate fields
+        empty($name) ? $error[] = "Name is required" : "";
+        empty($email) ? $error[] = "Email is required" : "";
+        empty($password) ? $error[] = "Password is required" : "";
+        empty($confirm_password) ? $error[] = "Confirm Password is required" : "";
+
+        // Compare passwords
+        if ($password !== $confirm_password) {
+            $error[] = "Passwords do not match";
+        }
+
+        // Only continue if there are no errors
+        if(!count($error)) {
+
+            // Check if email already exists
+            $stmt = mysqli_prepare($connection, "SELECT id FROM users WHERE email = ?");
+            mysqli_stmt_bind_param($stmt, "s", $email);
+            mysqli_stmt_execute($stmt);
+            mysqli_stmt_store_result($stmt);
+
+            if(mysqli_stmt_num_rows($stmt) > 0) {
+                $error[] = "Email is already taken.";
+            } else {
+
+                // Hash the password
+                $password = password_hash($password, PASSWORD_DEFAULT);
+
+                // Insert the user
+                mysqli_stmt_close($stmt);
+
+                $stmt = mysqli_prepare($connection, "INSERT INTO users (name, email, password) VALUES (?, ?, ?)");
+                mysqli_stmt_bind_param($stmt, "sss", $name, $email, $password);
+
+                if(mysqli_stmt_execute($stmt)) {
+                    mysqli_stmt_close($stmt);
+                    header("location: index.php");
+                    exit;
+                } else {
+                    $error[] = "Registration failed.";
+                }
+            }
+
+            mysqli_stmt_close($stmt);
+        }
+    }
 ?>
-
-
 
 <?php include 'layout/header.php'; ?>
 
