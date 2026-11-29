@@ -31,8 +31,6 @@ A simple blog application built using PHP, MySQL, HTML, CSS and Bootstrap.
 8. Visit `http://localhost/blog/`.
 
 ## Future Improvements
-- Secure password hashing
-- Prepared SQL statements
 - User-specific article management
 - Improved image upload validation
 - Better responsive design
