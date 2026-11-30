@@ -6,6 +6,10 @@
 
 <?php foreach($result as $article): ?>
     <div class="card my-3">
+        <div class="card-profile">
+            <div class="card-pic"></div>
+            <div class="card-name"></div>
+        </div>
         <img src="<?= $article['image'] ?>" alt="" class="card-img-top" style="width: 100%; height: 15rem; object-fit:cover;">
         <div class="card-body">
             <div class="card-title">
