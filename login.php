@@ -78,6 +78,7 @@ if(isset($_POST['login_form'])) {
 
             $_SESSION["name"] = $user["name"];
             $_SESSION["email"] = $user["email"];
+            $_SESSION["user_id"] = $user["id"];
             $_SESSION["auth"] = true;
 
             header("location: index.php");
