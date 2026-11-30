@@ -1,9 +1,29 @@
 <?php
 include 'connection.php';
 
+if(!isset($_SESSION['auth']) || $_SESSION['auth'] !== true) {
+    header("Location: login.php");
+    exit;
+}
+// $id = $_GET['id'];
+// $result = mysqli_query($connection, "SELECT * FROM articles WHERE id='$id'");
+// $data = mysqli_fetch_assoc($result);
 $id = $_GET['id'];
-$result = mysqli_query($connection, "SELECT * FROM articles WHERE id='$id'");
+$user_id = $_SESSION['user_id'];
+
+$stmt = mysqli_prepare(
+    $connection, "SELECT * FROM articles WHERE id = ? AND user_id = ?"
+);
+
+mysqli_stmt_bind_param($stmt, "ii", $id, $user_id);
+mysqli_stmt_execute($stmt);
+
+$result = mysqli_stmt_get_result($stmt);
 $data = mysqli_fetch_assoc($result);
+
+if(!$data){
+    die("you are not allowed to edit this article");
+}
 
 if(isset($_POST['articleUpdate'])) {
     $title = $_POST['title'];
@@ -21,11 +41,27 @@ if(isset($_POST['articleUpdate'])) {
     }
 
     if(!count($error)) {
-        $result = mysqli_query($connection, "UPDATE articles set title='$title', body='$body', image='$path' WHERE id='$id'");
-        if($result) {
+        // $result = mysqli_query($connection, "UPDATE articles set title='$title', body='$body', image='$path' WHERE id='$id'");
+        // if($result) {
+        //     header("location:index.php");
+        // } else {
+        //     echo 'error';
+        // }
+        $stmt = mysqli_prepare(
+            $connection, "
+            UPDATE articles
+            SET title = ?, body = ?, image = ? 
+            WHERE id = ? AND user_id = ?"
+        );
+        mysqli_stmt_bind_param(
+            $stmt, "sssii", $title, $body, $path, $id, $user_id);
+
+        if(mysqli_stmt_execute($stmt)){
+            mysqli_stmt_close($stmt);
             header("location:index.php");
-        } else {
-            echo 'error';
+            exit;
+        }else{
+            $error[] = "article update failed";
         }
     }
 }
