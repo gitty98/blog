@@ -1,4 +1,4 @@
-<?php session_start(); ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,7 +27,7 @@
                         <li class="nav-item">
                             <a href="#" class="nav-link">
                                 <?php 
-                                echo isset($_SESSION["user_name"]) ? $_SESSION["user_name"] : ""; 
+                                echo isset($_SESSION["name"]) ? $_SESSION["name"] : ""; 
                                 ?>
                             </a>
                         </li>

@@ -5,6 +5,7 @@ if(isset($_POST['articleCreate'])) {
     $title = $_POST['title'];
     $body = addslashes($_POST['body']);
     $image = $_FILES['image'];
+    $user_id = $_SESSION['user_id'];
     $error = [];
 
     empty(trim($title)) ? $error[] = "Title is required" : "";
@@ -14,7 +15,7 @@ if(isset($_POST['articleCreate'])) {
     move_uploaded_file($image["tmp_name"], $path);
 
     if(!count($error)) {
-        $result = mysqli_query($connection, "INSERT INTO articles (title, body, image) VALUES ('$title', '$body', '$path')");
+        $result = mysqli_query($connection, "INSERT INTO articles (title, body, image, user_id) VALUES ('$title', '$body', '$path', '$user_id')");
         if($result) {
             header("location:index.php");
         } else {
